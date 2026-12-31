@@ -1,0 +1,14 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "\\QWindows/x86_64/jSerialComm.dll\\E" },
+      { "pattern": "\\QLinux/x86_64/libjSerialComm.so\\E" },
+      { "pattern": "com/formdev/flatlaf/natives/.*" },
+      { "pattern": "\\Qit/maxdev/cncbridge/version.properties\\E" },
+      { "pattern": "\\Qit/maxdev/cncbridge/build.properties\\E" },
+      { "pattern": "\\Qit/maxdev/cncbridge/icons/\\E.*\\.png" },
+      { "pattern": "\\Qit/maxdev/cncbridge/pom.xml\\E" }
+    ]
+  },
+  "bundles": [ { "name": "it.maxdev.cncbridge.messages", "locales": ["", "it", "es"] } ]
+}
