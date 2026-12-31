@@ -1,4 +1,5 @@
 // Risorsa Windows con l'icona dell'eseguibile (quella che mostra Esplora risorse sul .exe).
+// Compilazione:  rc /fo CNCBridge.res CNCBridge.rc
 1 ICON "CNCBridge.ico"
 // Manifest (tipo 24): schermi ad alta risoluzione e versione di Windows, come java.exe.
 1 24 "CNCBridge.manifest"

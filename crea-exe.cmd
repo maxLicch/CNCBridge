@@ -23,20 +23,7 @@ set "MVN="
 for /f "delims=" %%M in ('where mvn.cmd 2^>nul') do if not defined MVN set "MVN=%%M"
 if not defined MVN for /f "delims=" %%M in ('dir /s /b "%USERPROFILE%\.m2\wrapper\dists\mvn.cmd" 2^>nul') do set "MVN=%%M"
 if not defined MVN goto :no_mvn
-
-rem --- Icona: rc.exe (Windows SDK, installato con Visual Studio) compila src\main\icons\CNCBridge.rc in target\CNCBridge.res
-set "RC="
-for /f "delims=" %%R in ('where rc.exe 2^>nul') do if not defined RC set "RC=%%R"
-if not defined RC for /d %%V in ("%ProgramFiles(x86)%\Windows Kits\10\bin\10.*") do if exist "%%~V\x64\rc.exe" set "RC=%%~V\x64\rc.exe"
-if not defined RC goto :no_rc
-if not exist target mkdir target
-set "RES=%CD%\target\CNCBridge.res"
-pushd src\main\icons
-"%RC%" /nologo /fo "%RES%" CNCBridge.rc
-set "RCRESULT=%ERRORLEVEL%"
-popd
-if not "%RCRESULT%"=="0" goto :failed
-if not exist "%RES%" goto :failed
+if not exist "src\main\icons\CNCBridge.res" goto :no_icon
 
 echo.
 echo [1/5] Building the jar
@@ -60,7 +47,8 @@ set "OUT=target\windows\CNCBridge"
 if exist "target\windows" rmdir /s /q "target\windows"
 mkdir "%OUT%\lib"
 rem -march=compatibility: funziona anche su processori senza AVX2, comuni nei mini PC
-call "%GRAAL%\bin\native-image.cmd" --no-fallback -H:IncludeLocales=en,it,es -march=compatibility -Djava.awt.headless=false -H:ConfigurationFileDirectories=target\native-config -H:NativeLinkerOption=/SUBSYSTEM:WINDOWS -H:NativeLinkerOption=/ENTRY:mainCRTStartup "-H:NativeLinkerOption=%RES%" -jar "target\CNCBridge.jar" -o "%OUT%\CNCBridge"
+rem CNCBridge.res: icona del file .exe, creata da src\main\icons\CNCBridge.rc
+call "%GRAAL%\bin\native-image.cmd" --no-fallback -H:IncludeLocales=en,it,es -march=compatibility -Djava.awt.headless=false -H:ConfigurationFileDirectories=target\native-config -H:NativeLinkerOption=/SUBSYSTEM:WINDOWS -H:NativeLinkerOption=/ENTRY:mainCRTStartup "-H:NativeLinkerOption=%CD%\src\main\icons\CNCBridge.res" -jar "target\CNCBridge.jar" -o "%OUT%\CNCBridge"
 if errorlevel 1 goto :failed
 if not exist "%OUT%\CNCBridge.exe" goto :failed
 powershell -NoProfile -Command "$b=[IO.File]::ReadAllBytes('%OUT%\CNCBridge.exe'); if ([Text.Encoding]::GetEncoding(28591).GetString($b).Contains('PerMonitorV2')) { exit 0 } else { exit 1 }"
@@ -108,13 +96,8 @@ echo ERROR: Maven not found. Add it to PATH.
 pause
 exit /b 1
 
-:no_rc
-echo ERROR: rc.exe not found. Install the Windows SDK (Visual Studio, Sviluppo di applicazioni desktop con C++).
-pause
-exit /b 1
-
 :no_icon
-echo ERROR: the executable has no icon or manifest. Check src\main\icons\CNCBridge.rc
+echo ERROR: icon not available or not included in the executable: src\main\icons\CNCBridge.res
 pause
 exit /b 1
 
