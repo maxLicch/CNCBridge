@@ -1,10 +1,25 @@
 # CNCBridge
 
-Gira sul computer collegato via USB alla CNC (GRBL 1.1) ed esegue i comandi che MiniPcbEditor manda in rete.
+**English** | [Italiano](README.it.md)
 
-## ⚠️ Safety / Sicurezza
+Runs on the computer connected by USB to a GRBL 1.1 CNC, and carries out the commands that [MiniPcbEditor](https://github.com/maxLicch/MiniPcbEditor) sends over the network. You draw on one computer and mill on another. Version 0.4 beta.
 
-**English** — This is beta software and it moves a real machine. Use it at your own risk.
+![CNCBridge connected to the simulator](docs/images/window.png)
+
+## Download
+
+**You do not need to compile anything, and you do not need Java.** On Windows (x64):
+
+1. Open the [Releases](https://github.com/maxLicch/CNCBridge/releases) page and download `CNCBridge-0.4-beta-windows-x64.zip`.
+2. Extract the **whole folder** on the CNC computer: the program uses the DLLs and the `lib` folder next to it.
+3. Run `CNCBridge.exe`.
+
+The executable is for Windows only and is not digitally signed, so Windows may show a warning the first time.
+On other systems, [build the JAR](#build-from-source).
+
+## ⚠️ Safety
+
+This is beta software and it moves a real machine. Use it at your own risk.
 
 - **Never leave the machine unattended**: a person must watch every job from start to finish.
 - The Stop, Pause and RESET buttons of the program **do not replace the physical emergency stop**. Keep it within reach.
@@ -12,89 +27,52 @@ Gira sul computer collegato via USB alla CNC (GRBL 1.1) ed esegue i comandi che 
 - Check the preview first and try the job with `SIMULATOR` or above the material.
 - Wear eye protection, keep hands, hair and clothing away from the spindle, and extract the dust: FR4 dust contains glass fibre.
 - Tested mainly with a milling cutter. It is not meant for laser machines.
-- Use the network connection only on a trusted local network: traffic is not encrypted.
+- Use the network connection only on a trusted local network: traffic is not encrypted. Do not open the port on your router.
 
-**Italiano** — Questo è un software in versione beta e muove una macchina reale. Lo usi a tuo rischio.
+## How to use it
 
-- **Non lasciare mai la macchina incustodita**: una persona deve sorvegliare ogni lavorazione dall'inizio alla fine.
-- I pulsanti Stop, Pausa e RESET del programma **non sostituiscono il pulsante fisico di emergenza**. Tienilo a portata di mano.
-- **Azzera di nuovo Z dopo ogni cambio punta**: con uno zero sbagliato la quota "sicura" può trovarsi dentro il materiale.
-- Controlla prima l'anteprima e prova il job con `SIMULATOR` o sopra il materiale.
-- Usa occhiali protettivi, tieni mani, capelli e vestiti lontani dal mandrino e aspira la polvere: quella di FR4 contiene fibra di vetro.
-- Testato principalmente con una fresa. Non è pensato per macchine laser.
-- Usa il collegamento di rete solo in una rete locale fidata: il traffico non è cifrato.
+1. Choose the USB port and press **Connect the CNC** (`SIMULATOR` to try without a machine).
+2. In MiniPcbEditor, open the CNC panel, tab **Connection**, choose the network and enter the address, port and access code shown by CNCBridge.
+3. When a job arrives, fit the bit, zero Z with the jog and press **Start phase**.
 
-## Avvio
+## How it behaves
 
-Richiede Java 21 e un ambiente grafico. In IntelliJ: apri la cartella e avvia `it.maxdev.cncbridge.CncBridge`.
+- **Jobs arrive complete** and run from here: if the network drops, they go on.
+- **One phase per bit**: between phases the machine is stopped and free for jog and zeroing.
+- **Continuous jog** stops if for 300 ms nothing confirms that the button is still pressed.
+- **Several editors**: the first one is in control; the others watch, and can pause and stop.
+- **USB unplugged, reset or restart**: the job is interrupted and does not resume by itself.
+- Every line sent to the CNC, every reply and the percentage are shown in the window.
+
+## Technology
+
+| | |
+|---|---|
+| Language | Java 21 |
+| User interface | Swing with [FlatLaf](https://www.formdev.com/flatlaf/), in English, Italian and Spanish |
+| Serial port | [jSerialComm](https://fazecast.github.io/jSerialComm/) |
+| Machine protocol | GRBL 1.1 |
+| Network | TCP, port 4210, one JSON object per line; the access code is checked with HMAC-SHA256 and never travels on the network |
+| Build | Maven |
+| Windows executable | GraalVM Native Image |
+
+## Build from source
+
+You need Java 21 and Maven.
 
 ```bash
 mvn package
 java -jar target/CNCBridge.jar
 ```
 
-Su Linux l'utente deve poter usare la porta seriale: `sudo usermod -aG dialout $USER`, poi rientra nella sessione.
+In IntelliJ IDEA, open the folder and run `it.maxdev.cncbridge.CncBridge`.
 
-## Eseguibile per Windows
+On Linux, your user needs access to the serial port: `sudo usermod -aG dialout $USER`, then log in again.
 
-L'eseguibile è solo per Windows (x64). Per gli altri sistemi usa il JAR, come descritto sopra.
+**Windows executable**: with GraalVM 21 and Visual Studio 2022 (Desktop development with C++), run `crea-exe.cmd`. The result is `target/CNCBridge-windows.zip`.
 
-Con GraalVM 21 e Visual Studio 2022 (sviluppo desktop C++) lancia `crea-exe.cmd`, su Windows: `native-image` non crea
-eseguibili per altri sistemi. Lo script compila, registra con l'agente ciò che serve, crea l'eseguibile e lo verifica.
+Settings are stored in `~/.cncbridge/bridge.properties`. More details in the [Italian page](README.it.md).
 
-Il risultato è `target/CNCBridge-windows.zip`: sul computer della CNC non serve Java, ma va copiata **tutta la cartella**,
-perché `CNCBridge.exe` usa le DLL e la cartella `lib` che ha accanto.
+## License
 
-`--profile` è il giro automatico usato dallo script: prova finestra, rete e un job sul simulatore, senza toccare porte USB.
-
-## Uso
-
-1. Scegli la porta USB e premi **Connect the CNC** (`SIMULATOR` per provare senza macchina).
-2. In MiniPcbEditor, scheda Connessione, scegli la rete e inserisci indirizzo, porta e codice di accesso mostrati qui.
-3. All'arrivo di un job monta la punta, azzera Z con il jog e premi **Start phase**.
-
-La finestra mostra ogni riga inviata alla CNC, le risposte e la percentuale.
-
-## Lingua
-
-Inglese (predefinito), italiano o spagnolo, dal menu **Language**. La scelta è salvata (`language=en|it|es`) e vale dal
-prossimo avvio. I testi sono in `messages.properties` (inglese), `messages_it.properties` e `messages_es.properties`.
-Le risposte mandate a MiniPcbEditor sono nella lingua di CNCBridge: conviene scegliere la stessa nei due programmi.
-
-## Comportamento
-
-- **Comandi estemporanei** (jog, zero, sonda, console): eseguiti subito, con risposta *accettato* o *rifiutato* e poi
-  *completato* o *non riuscito*.
-- **Job**: arrivano interi, con controllo di integrità, e vengono eseguiti da qui. Se cade la rete proseguono.
-- **Fasi**: una per punta. Fra una fase e l'altra la macchina è ferma e libera per jog e azzeramento.
-- **Jog continuo**: si ferma se per 300 ms non arriva conferma che il pulsante è ancora premuto.
-- **Più editor**: comanda il primo; gli altri guardano e possono mettere in pausa e fermare.
-- **USB staccato, reset o riavvio**: il job è interrotto e non riprende da solo.
-
-Lo Stop non sostituisce il pulsante di emergenza della macchina, e durante il lavoro una persona deve sorvegliare.
-
-## Rete
-
-TCP, porta 4210, un oggetto JSON per riga (vedi `BridgeProtocol`). Il codice di accesso non viaggia in rete, ma il
-traffico **non è cifrato**: usalo solo in rete locale, senza aprire la porta sul router.
-
-Il codice si può scrivere a mano (da 8 a 40 lettere, numeri o trattini; Invio salva, Esc annulla) o generare.
-Cambiandolo, gli editor collegati vengono scollegati.
-
-## Configurazione
-
-Tutti i parametri sono in `~/.cncbridge/bridge.properties` e vengono salvati a ogni modifica: porta USB e velocità,
-lingua, collegamento automatico, porta di rete, codice di accesso, conferma delle fasi, passo e velocità di jog, Z sicura.
-Posizione e dimensioni della finestra si salvano alla chiusura. Il percorso esatto compare nel registro all'avvio.
-
-## Versione, build e licenza
-
-Autore, anno e licenza mostrati all'avvio sono in `src/main/resources/it/maxdev/cncbridge/version.properties`. Il numero di build sta in `build.properties`, nella stessa cartella: non è nel repository, e senza quel file la schermata iniziale mostra solo la versione. Dove il file esiste, Maven lo aumenta di 1 a ogni compilazione, anche con `crea-exe.cmd` e da IntelliJ (che esegue la fase `initialize` prima di compilare).
-
-Apache License 2.0: vedi `LICENSE` e `NOTICE`.
-
-## Classi condivise
-
-Il package `core` è una copia delle classi di MiniPcbEditor: `CncMachine`, `GrblController`, `GrblSimulator`, `JobSpec`,
-`SerialLink`, `MessageBar`, `AsyncSerialLink`, `SerialPorts`, `BridgeConnection`, `BridgeProtocol` e `Json`. Cambia solo il package: una modifica va
-riportata in entrambi i progetti. `CncText` è invece propria di CNCBridge.
+Copyright 2027 Massimiliano Licchiello. Apache License 2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE).
