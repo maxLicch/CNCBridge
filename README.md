@@ -65,8 +65,6 @@ mvn package
 java -jar target/CNCBridge.jar
 ```
 
-In IntelliJ IDEA, open the folder and run `it.maxdev.cncbridge.CncBridge`.
-
 On Linux, your user needs access to the serial port: `sudo usermod -aG dialout $USER`, then log in again.
 
 **Windows executable**: with GraalVM 21 and Visual Studio 2022 (Desktop development with C++), run `crea-exe.cmd`. The result is `target/CNCBridge-windows.zip`.

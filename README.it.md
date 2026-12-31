@@ -34,7 +34,7 @@ Java 21, interfaccia Swing con [FlatLaf](https://www.formdev.com/flatlaf/), port
 
 ## Avvio
 
-Richiede Java 21 e un ambiente grafico. In IntelliJ: apri la cartella e avvia `it.maxdev.cncbridge.CncBridge`.
+Richiede Java 21 e un ambiente grafico.
 
 ```bash
 mvn package
@@ -97,7 +97,7 @@ Posizione e dimensioni della finestra si salvano alla chiusura. Il percorso esat
 
 ## Versione, build e licenza
 
-Autore, anno e licenza mostrati all'avvio sono in `src/main/resources/it/maxdev/cncbridge/version.properties`. Il numero di build sta in `build.properties`, nella stessa cartella: non è nel repository, e senza quel file la schermata iniziale mostra solo la versione. Dove il file esiste, Maven lo aumenta di 1 a ogni compilazione, anche con `crea-exe.cmd` e da IntelliJ (che esegue la fase `initialize` prima di compilare).
+Autore, anno e licenza mostrati all'avvio sono in `src/main/resources/it/maxdev/cncbridge/version.properties`. Il numero di build sta in `build.properties`, nella stessa cartella: non è nel repository, e senza quel file la schermata iniziale mostra solo la versione. Dove il file esiste, Maven lo aumenta di 1 a ogni compilazione, anche con `crea-exe.cmd`.
 
 Apache License 2.0: vedi `LICENSE` e `NOTICE`.
 
