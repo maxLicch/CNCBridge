@@ -47,7 +47,7 @@ Su Linux l'utente deve poter usare la porta seriale: `sudo usermod -aG dialout $
 
 L'eseguibile è solo per Windows (x64). Per gli altri sistemi usa il JAR, come descritto sopra.
 
-Con GraalVM 21 e Visual Studio 2022 (sviluppo desktop C++) lancia `crea-exe.cmd`, su Windows: `native-image` non crea
+Con GraalVM 21 e Visual Studio 2022 (sviluppo desktop C++) lancia `build-exe.cmd`, su Windows: `native-image` non crea
 eseguibili per altri sistemi. Lo script compila, registra con l'agente ciò che serve, crea l'eseguibile e lo verifica.
 
 Il risultato è `target/CNCBridge-windows.zip`: sul computer della CNC non serve Java, ma va copiata **tutta la cartella**,
@@ -97,7 +97,7 @@ Posizione e dimensioni della finestra si salvano alla chiusura. Il percorso esat
 
 ## Versione, build e licenza
 
-Autore, anno e licenza mostrati all'avvio sono in `src/main/resources/it/maxdev/cncbridge/version.properties`. Il numero di build sta in `build.properties`, nella stessa cartella: non è nel repository, e senza quel file la schermata iniziale mostra solo la versione. Dove il file esiste, Maven lo aumenta di 1 a ogni compilazione, anche con `crea-exe.cmd`.
+Autore, anno e licenza mostrati all'avvio sono in `src/main/resources/it/maxdev/cncbridge/version.properties`. Il numero di build sta in `build.properties`, nella stessa cartella: non è nel repository, e senza quel file la schermata iniziale mostra solo la versione. Dove il file esiste, Maven lo aumenta di 1 a ogni compilazione, anche con `build-exe.cmd`.
 
 Apache License 2.0: vedi `LICENSE` e `NOTICE`.
 
